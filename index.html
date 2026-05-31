@@ -8,393 +8,540 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  :root {
-    --bg: #0f0f13;
-    --surface: #1a1a22;
-    --surface2: #22222e;
-    --border: rgba(255,255,255,0.08);
-    --border2: rgba(255,255,255,0.15);
-    --text: #f0ede8;
-    --muted: rgba(240,237,232,0.45);
-    --accent: #e8c97a;
-    --accent2: #c4a24a;
-    --win: #5ec47a;
-    --lose: #e05a5a;
-    --draw: #e8c97a;
-    --font-display: 'Dela Gothic One', sans-serif;
-    --font-body: 'Noto Sans JP', sans-serif;
-    --radius: 12px;
-    --radius-sm: 8px;
-  }
+:root {
+  --bg: #0f0f13;
+  --surface: #1a1a22;
+  --surface2: #22222e;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #f0ede8;
+  --muted: rgba(240,237,232,0.45);
+  --accent: #e8c97a;
+  --win: #5ec47a;
+  --lose: #e05a5a;
+  --draw: #e8c97a;
+  --font-display: 'Dela Gothic One', sans-serif;
+  --font-body: 'Noto Sans JP', sans-serif;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
 
-  html, body {
-    min-height: 100vh;
-    background: var(--bg);
-    color: var(--text);
-    font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.6;
-  }
+html, body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
 
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem 1rem 4rem;
-  }
+/* ── SCREENS ── */
+.screen {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 2.5rem 1.2rem 4rem;
+  width: 100%;
+}
+.screen.active { display: flex; }
 
-  /* HEADER */
-  .site-header {
-    text-align: center;
-    margin-bottom: 2rem;
-  }
-  .site-title {
-    font-family: var(--font-display);
-    font-size: clamp(22px, 5vw, 36px);
-    letter-spacing: 0.04em;
-    color: var(--accent);
-    line-height: 1.1;
-    margin-bottom: 6px;
-  }
-  .site-sub {
-    font-size: 13px;
-    color: var(--muted);
-    letter-spacing: 0.06em;
-  }
+/* slide transitions */
+.screen { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* OPPONENT SELECT */
-  .section-label {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 10px;
-  }
-  .opponent-row {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 2rem;
-  }
-  .opp-btn {
-    flex: 1;
-    max-width: 160px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 10px;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.18s ease;
-    position: relative;
-    overflow: hidden;
-  }
-  .opp-btn::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: var(--radius);
-    background: var(--opp-accent, transparent);
-    opacity: 0;
-    transition: opacity 0.2s;
-  }
-  .opp-btn:hover::before { opacity: 0.07; }
-  .opp-btn.active {
-    border-color: var(--opp-accent, var(--accent));
-    background: var(--surface2);
-    box-shadow: 0 0 0 1px var(--opp-accent, var(--accent)) inset, 0 4px 20px rgba(0,0,0,0.3);
-  }
-  .opp-btn.active::before { opacity: 0.10; }
-  .opp-icon { font-size: 32px; line-height: 1; display: block; margin-bottom: 6px; }
-  .opp-name { font-size: 13px; font-weight: 700; color: var(--text); }
-  .opp-tag {
-    display: inline-block;
-    font-size: 10px;
-    letter-spacing: 0.08em;
-    margin-top: 3px;
-    padding: 2px 7px;
-    border-radius: 20px;
-    background: var(--opp-accent, var(--accent));
-    color: #111;
-    font-weight: 700;
-    opacity: 0;
-    transform: translateY(3px);
-    transition: all 0.2s;
-  }
-  .opp-btn.active .opp-tag { opacity: 1; transform: translateY(0); }
+/* ── COMMON ── */
+.logo {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 5vw, 32px);
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin-bottom: 4px;
+}
+.logo-sub {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 12px;
+  align-self: flex-start;
+  width: 100%;
+  max-width: 420px;
+}
 
-  /* SCORE */
-  .score-block {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    width: 100%;
-    max-width: 420px;
-    margin-bottom: 2rem;
-  }
-  .score-cell {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 8px;
-    text-align: center;
-  }
-  .score-val {
-    font-family: var(--font-display);
-    font-size: 30px;
-    line-height: 1;
-    display: block;
-  }
-  .score-val.w { color: var(--win); }
-  .score-val.d { color: var(--draw); }
-  .score-val.l { color: var(--lose); }
-  .score-desc { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 0.04em; }
+/* ── SCREEN 1: SELECT ── */
+.opp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 2.5rem;
+}
+.opp-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 10px 16px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+.opp-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--opp-color, #e8c97a);
+  opacity: 0;
+  transition: opacity 0.2s;
+  border-radius: var(--radius);
+}
+.opp-card:hover { transform: translateY(-3px); border-color: var(--opp-color, var(--accent)); }
+.opp-card:hover::after { opacity: 0.07; }
+.opp-card:active { transform: scale(0.97); }
+.opp-emoji { font-size: 44px; line-height: 1; display: block; margin-bottom: 10px; }
+.opp-name { font-size: 13px; font-weight: 700; display: block; margin-bottom: 4px; }
+.opp-diff {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--opp-color, var(--accent));
+  color: #111;
+}
 
-  /* ARENA */
-  .arena {
-    width: 100%;
-    max-width: 420px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px 20px;
-    margin-bottom: 1.5rem;
-  }
-  .hands-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-  .hand-side { text-align: center; flex: 1; }
-  .hand-emoji {
-    font-size: 56px;
-    line-height: 1;
-    display: block;
-    transition: transform 0.1s;
-  }
-  .hand-emoji.bounce { animation: bounce 0.5s cubic-bezier(.36,.07,.19,.97); }
-  @keyframes bounce {
-    0%,100%{ transform: translateY(0) scale(1); }
-    30%{ transform: translateY(-12px) scale(1.05); }
-    60%{ transform: translateY(4px) scale(0.97); }
-  }
-  .hand-tag { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: 0.05em; }
-  .vs-center {
-    font-family: var(--font-display);
-    font-size: 13px;
-    color: var(--muted);
-    letter-spacing: 0.1em;
-    padding: 0 12px;
-  }
+.start-note {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  max-width: 320px;
+}
 
-  /* RESULT */
-  .result-area {
-    text-align: center;
-    min-height: 70px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-top: 1px solid var(--border);
-    padding-top: 16px;
-  }
-  .result-headline {
-    font-family: var(--font-display);
-    font-size: 22px;
-    transition: color 0.2s;
-  }
-  .result-headline.win { color: var(--win); }
-  .result-headline.lose { color: var(--lose); }
-  .result-headline.draw { color: var(--draw); }
-  .result-headline.idle { color: var(--muted); font-size: 14px; font-family: var(--font-body); font-weight: 700; }
-  .result-comment {
-    font-size: 13px;
-    color: var(--muted);
-    max-width: 300px;
-    line-height: 1.5;
-  }
-  .taunt-line {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    margin-top: 2px;
-    min-height: 18px;
-    transition: color 0.2s;
-  }
+/* ── SCREEN 2: BATTLE ── */
+.battle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+.back-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.back-btn:hover { color: var(--text); border-color: var(--border2); }
+.opp-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+.opp-badge-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
 
-  /* BUTTONS */
-  .hand-btns {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    width: 100%;
-    max-width: 420px;
-    margin-bottom: 1rem;
-  }
-  .play-btn {
-    background: var(--surface);
-    border: 1px solid var(--border2);
-    border-radius: var(--radius);
-    padding: 16px 8px 14px;
-    cursor: pointer;
-    text-align: center;
-    font-family: var(--font-body);
-    font-weight: 700;
-    font-size: 14px;
-    color: var(--text);
-    transition: all 0.15s ease;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-  .play-btn:hover {
-    background: var(--surface2);
-    border-color: var(--accent);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
-  }
-  .play-btn:active { transform: scale(0.96) translateY(0); }
-  .play-btn .icon { font-size: 36px; line-height: 1; }
+.score-block {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 1.5rem;
+}
+.score-cell {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 6px;
+  text-align: center;
+}
+.score-val {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1;
+  display: block;
+}
+.score-val.w { color: var(--win); }
+.score-val.d { color: var(--draw); }
+.score-val.l { color: var(--lose); }
+.score-desc { font-size: 10px; color: var(--muted); margin-top: 3px; letter-spacing: 0.03em; }
 
-  /* HISTORY */
-  .history-row {
-    display: flex;
-    gap: 5px;
-    justify-content: center;
-    flex-wrap: wrap;
-    min-height: 14px;
-    margin-bottom: 1.5rem;
-    width: 100%;
-    max-width: 420px;
-  }
-  .h-dot {
-    width: 9px; height: 9px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .h-dot.w { background: var(--win); }
-  .h-dot.d { background: var(--draw); opacity: 0.7; }
-  .h-dot.l { background: var(--lose); }
+.arena {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  margin-bottom: 1.2rem;
+  transition: background 0.3s;
+}
+.hands-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.hand-side { text-align: center; flex: 1; }
+.hand-emoji { font-size: 52px; line-height: 1; display: block; }
+.hand-emoji.bounce { animation: bounce 0.45s cubic-bezier(.36,.07,.19,.97); }
+@keyframes bounce {
+  0%,100%{ transform: translateY(0) scale(1); }
+  30%{ transform: translateY(-10px) scale(1.06); }
+  65%{ transform: translateY(3px) scale(0.97); }
+}
+.hand-tag { font-size: 10px; color: var(--muted); margin-top: 5px; letter-spacing: 0.05em; }
+.vs-label {
+  font-family: var(--font-display);
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+}
+.result-strip {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+  text-align: center;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.result-hl {
+  font-family: var(--font-display);
+  font-size: 20px;
+}
+.result-hl.idle { font-family: var(--font-body); font-size: 13px; font-weight: 700; color: var(--muted); }
+.result-hl.win { color: var(--win); }
+.result-hl.lose { color: var(--lose); }
+.result-hl.draw { color: var(--draw); }
+.result-comment { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 280px; }
 
-  /* RESET */
-  .reset-btn {
-    background: none;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 8px 24px;
-    font-family: var(--font-body);
-    font-size: 12px;
-    color: var(--muted);
-    cursor: pointer;
-    letter-spacing: 0.06em;
-    transition: all 0.15s;
-  }
-  .reset-btn:hover { border-color: var(--border2); color: var(--text); }
+.hand-btns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 420px;
+  margin-bottom: 1rem;
+}
+.play-btn {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 14px 6px 12px;
+  cursor: pointer;
+  text-align: center;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text);
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.play-btn:hover { background: var(--surface2); border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+.play-btn:active { transform: scale(0.96); }
+.play-btn .icon { font-size: 34px; line-height: 1; }
 
-  /* WIN/LOSE flash */
-  @keyframes flashWin { 0%,100%{background:var(--surface)} 50%{background:rgba(94,196,122,0.07)} }
-  @keyframes flashLose { 0%,100%{background:var(--surface)} 50%{background:rgba(224,90,90,0.08)} }
-  .arena.flash-win { animation: flashWin 0.5s ease; }
-  .arena.flash-lose { animation: flashLose 0.5s ease; }
+.history-row {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: wrap;
+  min-height: 12px;
+  margin-bottom: 1.2rem;
+  width: 100%;
+  max-width: 420px;
+}
+.h-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.h-dot.w { background: var(--win); }
+.h-dot.d { background: var(--draw); opacity: 0.6; }
+.h-dot.l { background: var(--lose); }
+
+.reset-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 22px;
+  font-family: var(--font-body);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.reset-btn:hover { color: var(--text); border-color: var(--border2); }
+
+@keyframes flashWin { 0%,100%{background:var(--surface)} 50%{background:rgba(94,196,122,0.08)} }
+@keyframes flashLose { 0%,100%{background:var(--surface)} 50%{background:rgba(224,90,90,0.09)} }
+.arena.flash-win { animation: flashWin 0.45s ease; }
+.arena.flash-lose { animation: flashLose 0.45s ease; }
+
+/* ── RESULT POPUP ── */
+.popup-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  animation: fadeOverlay 0.2s ease;
+}
+@keyframes fadeOverlay { from{opacity:0} to{opacity:1} }
+.popup-overlay.open { display: flex; }
+
+.popup {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  padding: 2rem 1.8rem 1.8rem;
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+  animation: popIn 0.28s cubic-bezier(.34,1.56,.64,1);
+  position: relative;
+}
+@keyframes popIn { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+
+.popup-icon { font-size: 64px; line-height: 1; display: block; margin-bottom: 12px; }
+.popup-result {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.popup-result.win { color: var(--win); }
+.popup-result.lose { color: var(--lose); }
+.popup-result.draw { color: var(--draw); }
+.popup-msg {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 20px;
+  min-height: 40px;
+}
+.popup-hands {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-size: 36px;
+  margin-bottom: 20px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.popup-hand-label { font-size: 10px; color: var(--muted); text-align: center; margin-top: 2px; }
+.popup-vs { font-size: 12px; color: var(--muted); font-family: var(--font-display); }
+
+.popup-btns { display: flex; gap: 10px; }
+.popup-btn {
+  flex: 1;
+  border-radius: var(--radius-sm);
+  padding: 12px 8px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid var(--border2);
+}
+.popup-btn.primary {
+  background: var(--accent);
+  color: #111;
+  border-color: var(--accent);
+}
+.popup-btn.primary:hover { background: #d4b55e; }
+.popup-btn.secondary {
+  background: none;
+  color: var(--muted);
+}
+.popup-btn.secondary:hover { color: var(--text); border-color: var(--border2); }
+
+/* taunt in popup */
+.popup-taunt {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lose);
+  margin-bottom: 8px;
+  min-height: 18px;
+}
+
+/* confetti dots (win only) */
+.confetti { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; border-radius: 18px; }
+.c-dot {
+  position: absolute;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  animation: fall 1.2s ease-out forwards;
+  opacity: 0;
+}
+@keyframes fall {
+  0%  { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+  100%{ opacity: 0; transform: translateY(120px) rotate(360deg); }
+}
 </style>
 </head>
 <body>
 
-<header class="site-header">
-  <h1 class="site-title">じゃんけんバトル</h1>
-  <p class="site-sub">JANKEN BATTLE — 対戦相手を選べ</p>
-</header>
+<!-- ═══ SCREEN 1: OPPONENT SELECT ═══ -->
+<section class="screen active" id="screen-select">
+  <h1 class="logo">じゃんけんバトル</h1>
+  <p class="logo-sub">JANKEN BATTLE</p>
 
-<div style="width:100%;max-width:420px">
   <p class="section-label">対戦相手を選ぶ</p>
-  <div class="opponent-row" id="oppRow">
-    <button class="opp-btn active" data-opp="corgi" style="--opp-accent:#e8c97a" onclick="selectOpp('corgi',this)">
-      <span class="opp-icon">🐕</span>
+
+  <div class="opp-grid">
+    <div class="opp-card" style="--opp-color:#e8c97a" onclick="startBattle('corgi')">
+      <span class="opp-emoji">🐕</span>
       <span class="opp-name">コーギー</span>
-      <span class="opp-tag">SELECTED</span>
-    </button>
-    <button class="opp-btn" data-opp="tanuki" style="--opp-accent:#a8c87a" onclick="selectOpp('tanuki',this)">
-      <span class="opp-icon">🦝</span>
+      <span class="opp-diff">NORMAL</span>
+    </div>
+    <div class="opp-card" style="--opp-color:#a8c87a" onclick="startBattle('tanuki')">
+      <span class="opp-emoji">🦝</span>
       <span class="opp-name">たぬき</span>
-      <span class="opp-tag">SELECTED</span>
-    </button>
-    <button class="opp-btn" data-opp="hamster" style="--opp-accent:#e87a9a" onclick="selectOpp('hamster',this)">
-      <span class="opp-icon">🐹</span>
+      <span class="opp-diff">MEDIUM</span>
+    </div>
+    <div class="opp-card" style="--opp-color:#e87a9a" onclick="startBattle('hamster')">
+      <span class="opp-emoji">🐹</span>
       <span class="opp-name">ハムスター</span>
-      <span class="opp-tag">SELECTED</span>
+      <span class="opp-diff">SAVAGE</span>
+    </div>
+  </div>
+
+  <p class="start-note">キャラクターをタップして対戦スタート</p>
+</section>
+
+<!-- ═══ SCREEN 2: BATTLE ═══ -->
+<section class="screen" id="screen-battle">
+  <div class="battle-header">
+    <button class="back-btn" onclick="goBack()">← 戻る</button>
+    <div class="opp-badge">
+      <div class="opp-badge-dot" id="badge-dot"></div>
+      <span id="badge-name">コーギー</span>と対戦中
+    </div>
+    <div style="width:60px"></div>
+  </div>
+
+  <div class="score-block">
+    <div class="score-cell">
+      <span class="score-val w" id="sw">0</span>
+      <div class="score-desc">あなたの勝ち</div>
+    </div>
+    <div class="score-cell">
+      <span class="score-val d" id="sd">0</span>
+      <div class="score-desc">引き分け</div>
+    </div>
+    <div class="score-cell">
+      <span class="score-val l" id="sl">0</span>
+      <div class="score-desc">相手の勝ち</div>
+    </div>
+  </div>
+
+  <div class="arena" id="arena">
+    <div class="hands-row">
+      <div class="hand-side">
+        <span class="hand-emoji" id="ph">🤚</span>
+        <div class="hand-tag">YOU</div>
+      </div>
+      <div class="vs-label">VS</div>
+      <div class="hand-side">
+        <span class="hand-emoji" id="ch">🐾</span>
+        <div class="hand-tag" id="opp-label">CORGI</div>
+      </div>
+    </div>
+    <div class="result-strip">
+      <div class="result-hl idle" id="rh">手を選んでください</div>
+      <div class="result-comment" id="rc">グー・チョキ・パー、どれで勝負する？</div>
+    </div>
+  </div>
+
+  <div class="hand-btns">
+    <button class="play-btn" onclick="play('グー','✊','rock')">
+      <span class="icon">✊</span>グー
+    </button>
+    <button class="play-btn" onclick="play('チョキ','✌️','scissors')">
+      <span class="icon">✌️</span>チョキ
+    </button>
+    <button class="play-btn" onclick="play('パー','🖐️','paper')">
+      <span class="icon">🖐️</span>パー
     </button>
   </div>
-</div>
 
-<div class="score-block">
-  <div class="score-cell">
-    <span class="score-val w" id="sw">0</span>
-    <div class="score-desc">あなたの勝ち</div>
-  </div>
-  <div class="score-cell">
-    <span class="score-val d" id="sd">0</span>
-    <div class="score-desc">引き分け</div>
-  </div>
-  <div class="score-cell">
-    <span class="score-val l" id="sl">0</span>
-    <div class="score-desc">相手の勝ち</div>
-  </div>
-</div>
+  <div class="history-row" id="hist"></div>
+  <button class="reset-btn" onclick="resetStats()">スコアをリセット</button>
+</section>
 
-<div class="arena" id="arena">
-  <div class="hands-row">
-    <div class="hand-side">
-      <span class="hand-emoji" id="ph">🤚</span>
-      <div class="hand-tag">YOU</div>
+<!-- ═══ RESULT POPUP ═══ -->
+<div class="popup-overlay" id="popup-overlay" onclick="closePopupOnBg(event)">
+  <div class="popup" id="popup">
+    <div class="confetti" id="confetti"></div>
+    <span class="popup-icon" id="popup-icon">🎉</span>
+    <div class="popup-result" id="popup-result">WIN</div>
+    <div class="popup-taunt" id="popup-taunt"></div>
+    <div class="popup-hands" id="popup-hands">
+      <div>
+        <div id="popup-ph">✊</div>
+        <div class="popup-hand-label">あなた</div>
+      </div>
+      <div class="popup-vs">VS</div>
+      <div>
+        <div id="popup-ch">✌️</div>
+        <div class="popup-hand-label" id="popup-opp-name">相手</div>
+      </div>
     </div>
-    <div class="vs-center">VS</div>
-    <div class="hand-side">
-      <span class="hand-emoji" id="ch">🐾</span>
-      <div class="hand-tag" id="opp-label">CORGI</div>
+    <div class="popup-msg" id="popup-msg"></div>
+    <div class="popup-btns">
+      <button class="popup-btn secondary" onclick="closePopup()">続けて遊ぶ</button>
+      <button class="popup-btn primary" onclick="goBack()">相手を変える</button>
     </div>
   </div>
-  <div class="result-area">
-    <div class="result-headline idle" id="rh">手を選んでください</div>
-    <div class="result-comment" id="rc">グー・チョキ・パー、どれで勝負する？</div>
-    <div class="taunt-line" id="taunt"></div>
-  </div>
 </div>
-
-<div class="hand-btns">
-  <button class="play-btn" onclick="play('グー','✊','rock')">
-    <span class="icon">✊</span>グー
-  </button>
-  <button class="play-btn" onclick="play('チョキ','✌️','scissors')">
-    <span class="icon">✌️</span>チョキ
-  </button>
-  <button class="play-btn" onclick="play('パー','🖐️','paper')">
-    <span class="icon">🖐️</span>パー
-  </button>
-</div>
-
-<div class="history-row" id="hist"></div>
-<button class="reset-btn" onclick="resetGame()">スコアをリセット</button>
 
 <script>
 const OPPONENTS = {
   corgi: {
-    icon: '🐕',
-    label: 'CORGI',
-    idle: '🐾',
-    particle: '〜わん',
-    wins: [
+    icon:'🐕', label:'CORGI', name:'コーギー', idle:'🐾', color:'#e8c97a',
+    wins:[
       'くっ…負けたわん…次は絶対負けないわん！',
       'まぐれわん！まぐれに決まってるわん！',
       'もう一回やるわん！今度は本気出すわん！',
       'うぐぐ…悔しいわん…しっぽがしょんぼりしてるわん…',
       'ちょっと待つわん…信じられないわん…'
     ],
-    loses: [
+    loses:[
       'あはは！完敗わん！どうするわん？',
       '弱すぎてしっぽが笑ってるわん！',
       'えっ、こんなに弱いわん？大丈夫わん？',
@@ -403,27 +550,24 @@ const OPPONENTS = {
       '負けすぎてもはや感動してるわん！',
       '今日から「じゃんけん苦手な人」認定するわん！'
     ],
-    draws: [
+    draws:[
       'おそろいわん！テレパシーわん！',
       '引き分けわん…なんか仲良しみたいで嬉しいわん',
       '同じ手わん？読まれてるわん？',
       '運命の引き分けわん！もう一回やるわん！'
     ],
-    taunts: ['🐕 やったわん！', '🎉 完全勝利わん！', '😏 ざまぁわん！', '🐾 弱いわん！']
+    taunts:['🐕 やったわん！', '🎉 完全勝利わん！', '😏 ざまぁわん！', '🐾 弱いわん！']
   },
   tanuki: {
-    icon: '🦝',
-    label: 'TANUKI',
-    idle: '🍃',
-    particle: '〜たぬ',
-    wins: [
+    icon:'🦝', label:'TANUKI', name:'たぬき', idle:'🍃', color:'#a8c87a',
+    wins:[
       'ぬぬ…負けたたぬ…悔しいたぬ…',
       'これは油断したたぬ！次は本気出すたぬ！',
       'まぐれたぬ！絶対まぐれたぬ！',
       'くぅ…やられたたぬ…',
       'ぽんぽこ…悔しいたぬ…'
     ],
-    loses: [
+    loses:[
       'ぽんぽこ！余裕で勝ったたぬ！',
       'たぬきの化かし術にかかったたぬ！',
       'ぬははは！弱いたぬ！',
@@ -432,72 +576,155 @@ const OPPONENTS = {
       'たぬき最強たぬ！もっと来るたぬ！',
       'ぽんぽこぽん！完勝たぬ！'
     ],
-    draws: [
+    draws:[
       'おや、同じたぬ…面白いたぬ',
       '引き分けたぬ。たぬきを甘くみるなたぬ',
       'ぬぬ、読まれたたぬ？',
       'また勝負するたぬ！'
     ],
-    taunts: ['🦝 ぽんぽこ勝利たぬ！', '🍃 化かしたたぬ！', '😤 もっと来るたぬ！', '🎭 たぬき最強たぬ！']
+    taunts:['🦝 ぽんぽこ勝利たぬ！', '🍃 化かしたたぬ！', '😤 もっと来るたぬ！', '🎭 たぬき最強たぬ！']
   },
   hamster: {
-    icon: '🐹',
-    label: 'HAMSTER',
-    idle: '🌰',
-    particle: '〜はむ',
-    wins: [
+    icon:'🐹', label:'HAMSTER', name:'ハムスター', idle:'🌰', color:'#e87a9a',
+    wins:[
       '…負けた。でも偶然はむ。もう一度やればわかるはむ。',
       'くっ、ありえないはむ。絶対次は勝つはむ。',
       'うそはむ…信じられないはむ…',
       'こんな結果、納得いかないはむ！',
       '…今のはノーカンはむ。もう一回はむ。'
     ],
-    loses: [
+    loses:[
       'ぷぎゃははは！ダサいはむ！超ダサいはむ！',
       'え、これで勝てると思ってたはむ？頭大丈夫はむ？',
       'ゴミ手出してくれてありがとうはむ☆',
       'じゃんけんにも才能いるって知ってたはむ？あなたには無いはむ。',
       'また負けたはむ。もう帰っていいはむ？',
       'あーあ、雑魚すぎて泣けてくるはむ。',
-      '人生で一番弱いじゃんけンストを見たはむ。',
+      '人生で一番弱いじゃんけんストを見たはむ。',
       'かわいそうはむ…本当にかわいそうはむ…（笑）',
-      'これが実力の差はむ。痛いはむ？（煽り）'
+      'これが実力の差はむ。痛いはむ？'
     ],
-    draws: [
+    draws:[
       'ちっ、引き分けたはむ。ラッキーだったはむ。',
       '助かったはむ？本当は負けてたはむ。',
       'このままじゃ終わらせないはむ。',
       '引き分けで喜んでるはむ？レベル低いはむ。'
     ],
-    taunts: ['🐹 弱すぎはむ！', '💢 よわよわはむ！', '🔥 完全敗北はむ！', '😂 ダサいはむ！', '👋 帰っていいはむ？']
+    taunts:['🐹 弱すぎはむ！', '💢 雑魚はむ！', '🔥 完全敗北はむ！', '😂 ダサいはむ！', '👋 帰っていいはむ？']
   }
 };
 
 const beats = { rock:'scissors', scissors:'paper', paper:'rock' };
 const handList = [
-  {name:'グー',emoji:'✊',key:'rock'},
-  {name:'チョキ',emoji:'✌️',key:'scissors'},
-  {name:'パー',emoji:'🖐️',key:'paper'}
+  {name:'グー', emoji:'✊', key:'rock'},
+  {name:'チョキ', emoji:'✌️', key:'scissors'},
+  {name:'パー', emoji:'🖐️', key:'paper'}
 ];
 
 let cur = 'corgi';
-let stats = { wins:0, draws:0, losses:0 };
+let stats = {wins:0, draws:0, losses:0};
 let history = [];
+let lastPlay = {};
 
-function selectOpp(key, btn) {
-  cur = key;
-  document.querySelectorAll('.opp-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  const opp = OPPONENTS[key];
-  document.getElementById('ch').textContent = opp.idle;
+// ── NAVIGATION ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startBattle(oppKey) {
+  cur = oppKey;
+  const opp = OPPONENTS[oppKey];
+  document.getElementById('badge-name').textContent = opp.name;
+  document.getElementById('badge-dot').style.background = opp.color;
   document.getElementById('opp-label').textContent = opp.label;
+  document.getElementById('ch').textContent = opp.idle;
   document.getElementById('ph').textContent = '🤚';
-  document.getElementById('rh').className = 'result-headline idle';
+  document.getElementById('rh').className = 'result-hl idle';
   document.getElementById('rh').textContent = '手を選んでください';
   document.getElementById('rc').textContent = 'グー・チョキ・パー、どれで勝負する？';
-  document.getElementById('taunt').textContent = '';
-  document.getElementById('taunt').style.color = '';
   resetStats();
+  showScreen('screen-battle');
+}
+
+function goBack() {
+  closePopup();
+  showScreen('screen-select');
+}
+
+// ── GAME LOGIC ──
+function bounce(el) {
+  el.classList.remove('bounce');
+  void el.offsetWidth;
+  el.classList.add('bounce');
+  el.addEventListener('animationend', () => el.classList.remove('bounce'), {once:true});
+}
+
+function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function play(pName, pEmoji, pKey) {
+  const opp = OPPONENTS[cur];
+  const cpu = handList[Math.floor(Math.random() * 3)];
+  const ph = document.getElementById('ph');
+  const ch = document.getElementById('ch');
+  const arena = document.getElementById('arena');
+  const rh = document.getElementById('rh');
+  const rc = document.getElementById('rc');
+
+  ph.textContent = pEmoji;
+  ch.textContent = '❓';
+  bounce(ph);
+
+  setTimeout(() => {
+    ch.textContent = cpu.emoji;
+    bounce(ch);
+    arena.classList.remove('flash-win','flash-lose');
+    void arena.offsetWidth;
+
+    let outcome, dot, msg;
+
+    if (pKey === cpu.key) {
+      outcome = 'draw'; dot = 'd';
+      stats.draws++;
+      rh.className = 'result-hl draw';
+      rh.textContent = '引き分け';
+      msg = rand(opp.draws);
+      rc.textContent = msg;
+    } else if (beats[pKey] === cpu.key) {
+      outcome = 'win'; dot = 'w';
+      stats.wins++;
+      rh.className = 'result-hl win';
+      rh.textContent = 'あなたの勝ち！';
+      msg = rand(opp.wins);
+      rc.textContent = msg;
+      arena.classList.add('flash-win');
+    } else {
+      outcome = 'lose'; dot = 'l';
+      stats.losses++;
+      rh.className = 'result-hl lose';
+      rh.textContent = '相手の勝ち…';
+      msg = rand(opp.loses);
+      rc.textContent = msg;
+      arena.classList.add('flash-lose');
+    }
+
+    document.getElementById('sw').textContent = stats.wins;
+    document.getElementById('sd').textContent = stats.draws;
+    document.getElementById('sl').textContent = stats.losses;
+
+    history.push(dot);
+    if (history.length > 24) history.shift();
+    renderHistory();
+
+    lastPlay = { outcome, pEmoji, cpuEmoji: cpu.emoji, msg, taunt: outcome==='lose' ? rand(opp.taunts) : '' };
+    setTimeout(() => openPopup(outcome), 420);
+  }, 300);
+}
+
+function renderHistory() {
+  document.getElementById('hist').innerHTML =
+    history.map(h => `<div class="h-dot ${h}"></div>`).join('');
 }
 
 function resetStats() {
@@ -509,88 +736,47 @@ function resetStats() {
   document.getElementById('hist').innerHTML = '';
 }
 
-function bounce(el) {
-  el.classList.remove('bounce');
-  void el.offsetWidth;
-  el.classList.add('bounce');
-  el.addEventListener('animationend', () => el.classList.remove('bounce'), {once:true});
-}
+// ── POPUP ──
+const POPUP_ICONS = { win:'🎉', lose:'💀', draw:'🤝' };
+const POPUP_LABELS = { win:'YOU WIN', lose:'YOU LOSE', draw:'DRAW' };
 
-function play(pName, pEmoji, pKey) {
+function openPopup(outcome) {
+  const overlay = document.getElementById('popup-overlay');
   const opp = OPPONENTS[cur];
-  const cpu = handList[Math.floor(Math.random()*3)];
-  const ph = document.getElementById('ph');
-  const ch = document.getElementById('ch');
-  const arena = document.getElementById('arena');
-  const rh = document.getElementById('rh');
-  const rc = document.getElementById('rc');
-  const taunt = document.getElementById('taunt');
 
-  ph.textContent = pEmoji;
-  ch.textContent = '❓';
-  bounce(ph);
+  document.getElementById('popup-icon').textContent = POPUP_ICONS[outcome];
+  const pr = document.getElementById('popup-result');
+  pr.textContent = POPUP_LABELS[outcome];
+  pr.className = 'popup-result ' + outcome;
 
-  setTimeout(() => {
-    ch.textContent = cpu.emoji;
-    bounce(ch);
+  document.getElementById('popup-ph').textContent = lastPlay.pEmoji;
+  document.getElementById('popup-ch').textContent = lastPlay.cpuEmoji;
+  document.getElementById('popup-opp-name').textContent = opp.name;
+  document.getElementById('popup-msg').textContent = lastPlay.msg;
+  document.getElementById('popup-taunt').textContent = lastPlay.taunt || '';
 
-    arena.classList.remove('flash-win','flash-lose');
-    void arena.offsetWidth;
-
-    let dot, outcome;
-    if (pKey === cpu.key) {
-      outcome = 'draw'; dot = 'd';
-      stats.draws++;
-      rh.className = 'result-headline draw';
-      rh.textContent = '引き分け';
-      rc.textContent = opp.draws[Math.floor(Math.random()*opp.draws.length)];
-      taunt.textContent = '';
-      taunt.style.color = '';
-    } else if (beats[pKey] === cpu.key) {
-      outcome = 'win'; dot = 'w';
-      stats.wins++;
-      rh.className = 'result-headline win';
-      rh.textContent = 'あなたの勝ち';
-      rc.textContent = opp.wins[Math.floor(Math.random()*opp.wins.length)];
-      taunt.textContent = '';
-      taunt.style.color = '';
-      arena.classList.add('flash-win');
-    } else {
-      outcome = 'lose'; dot = 'l';
-      stats.losses++;
-      rh.className = 'result-headline lose';
-      rh.textContent = '相手の勝ち';
-      rc.textContent = opp.loses[Math.floor(Math.random()*opp.loses.length)];
-      const t = opp.taunts[Math.floor(Math.random()*opp.taunts.length)];
-      taunt.textContent = t;
-      taunt.style.color = 'var(--lose)';
-      arena.classList.add('flash-lose');
+  // confetti on win
+  const cf = document.getElementById('confetti');
+  cf.innerHTML = '';
+  if (outcome === 'win') {
+    const colors = ['#5ec47a','#e8c97a','#e87a9a','#7ab8e8','#e8a07a'];
+    for (let i = 0; i < 18; i++) {
+      const d = document.createElement('div');
+      d.className = 'c-dot';
+      d.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*30}%;background:${colors[i%colors.length]};animation-delay:${Math.random()*0.5}s;animation-duration:${0.9+Math.random()*0.6}s`;
+      cf.appendChild(d);
     }
+  }
 
-    document.getElementById('sw').textContent = stats.wins;
-    document.getElementById('sd').textContent = stats.draws;
-    document.getElementById('sl').textContent = stats.losses;
-
-    history.push(dot);
-    if (history.length > 24) history.shift();
-    renderHistory();
-  }, 280);
+  overlay.classList.add('open');
 }
 
-function renderHistory() {
-  document.getElementById('hist').innerHTML =
-    history.map(h => `<div class="h-dot ${h}"></div>`).join('');
+function closePopup() {
+  document.getElementById('popup-overlay').classList.remove('open');
 }
 
-function resetGame() {
-  resetStats();
-  document.getElementById('ph').textContent = '🤚';
-  document.getElementById('ch').textContent = OPPONENTS[cur].idle;
-  document.getElementById('rh').className = 'result-headline idle';
-  document.getElementById('rh').textContent = '手を選んでください';
-  document.getElementById('rc').textContent = 'グー・チョキ・パー、どれで勝負する？';
-  document.getElementById('taunt').textContent = '';
-  document.getElementById('taunt').style.color = '';
+function closePopupOnBg(e) {
+  if (e.target === document.getElementById('popup-overlay')) closePopup();
 }
 </script>
 </body>
